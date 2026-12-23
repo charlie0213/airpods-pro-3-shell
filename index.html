@@ -39,6 +39,17 @@
   button { font: inherit; color: var(--ink); background: transparent; border: 1px solid rgba(255,255,255,.32); border-radius: 999px; padding: 6px 16px; min-height: 36px; cursor: pointer; }
   button:hover { background: rgba(255,255,255,.1); }
   :focus-visible, .colors input:focus-visible + span { outline: 2px solid #fff; outline-offset: 3px; }
+  .primary { background: var(--bone); color: #29292b; border-color: var(--bone); font-weight: 600; }
+  .primary:hover { background: #f3ebdb; }
+  dialog { width: min(480px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 24px; color: var(--ink); background: #2c2c2e; border: 1px solid var(--line); border-radius: 22px; }
+  dialog::backdrop { background: rgba(0,0,0,.5); }
+  dialog h2 { margin: 0 0 14px; font-size: 21px; }
+  dialog a { display: block; padding: 12px 16px; margin-bottom: 10px; color: #29292b; background: var(--bone); border-radius: 14px; text-decoration: none; }
+  dialog a:hover { background: #f3ebdb; }
+  dialog a b, dialog a span { display: block; }
+  dialog a span { font-size: 14px; }
+  dialog p { margin: 14px 0; color: var(--dim); font-size: 15px; }
+  dialog p b { color: var(--ink); }
   small { max-width: 72ch; text-align: center; color: #29292b; font-size: 13px; }
   @media (max-width: 640px) {
     header { padding-inline: 20px; }
@@ -75,10 +86,24 @@
       <label title="石墨"><input type="radio" name="c" value="#4a4b50" aria-label="石墨"><span style="background:#4a4b50"></span></label>
     </fieldset>
     <button id="reset" type="button">重設視角</button>
+    <button id="get" class="primary" type="button">下載列印檔</button>
   </div>
   <small>個人設計，與 Apple 無關。這是設計模型，尚未實際列印驗證。</small>
 </footer>
+<dialog id="files" aria-labelledby="files-title">
+  <h2 id="files-title">下載列印檔（3MF，v4）</h2>
+  <a href="print/airpods-pro-3-lid-test-v4.3mf" download><b>只有上蓋：先印這個試套</b><span>約 9 g PLA，支撐另計</span></a>
+  <a href="print/airpods-pro-3-shell-v4.3mf" download><b>完整一組：上蓋＋下殼</b><span>約 25 g PLA，支撐另計</span></a>
+  <p><b>列印設定</b>：PLA、層高 0.12 mm、4 層牆、填充 100%、開啟支撐、接縫面朝下。檔案以 256 mm 列印床排版（如 Bambu A1、P1、X1）。</p>
+  <p><b>這個殼還沒有實際印過</b>，鬆緊會因印表機而異。印完先磨掉內緣毛邊，再輕輕試套，不要硬壓，以免刮傷充電盒或折斷細處。使用前請先請懂 3D 列印的人看過設計。只適用 AirPods Pro 3 的充電盒。</p>
+  <form method="dialog"><button>關閉</button></form>
+</dialog>
 
+<script>
+  const files = document.getElementById('files');
+  document.getElementById('get').onclick = () => files.showModal();
+  files.onclick = e => { if (e.target === files) files.close(); };
+</script>
 <script type="module">
 const status = document.getElementById('status');
 const fail = m => { status.hidden = false; status.textContent = m; };
@@ -157,8 +182,9 @@ try {
 
   const $ = id => document.getElementById(id);
   const now = { open: 0, apart: 0 };
+  const fit = () => Math.max(200, 165 / Math.min(1, camera.aspect));
   const home = () => {
-    const d = Math.max(200, 165 / Math.min(1, camera.aspect));
+    const d = fit();
     controls.target.set(0, 26, 0);
     camera.position.set(-0.45, 0.32, 0.84).normalize().multiplyScalar(d).add(controls.target);
     controls.update();
@@ -170,7 +196,11 @@ try {
   };
   size(); home();
   controls.autoRotate = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  addEventListener('resize', size);
+  addEventListener('resize', () => {
+    const before = fit();
+    size();
+    camera.position.sub(controls.target).multiplyScalar(fit() / before).add(controls.target);
+  });
 
   $('case').onchange = e => { body.visible = cap.visible = e.target.checked; };
   document.querySelectorAll('[name=c]').forEach(r => { r.onchange = () => shellMat.color.set(r.value); });
