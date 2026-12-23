@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AirPods Pro 3 鏤空保護殼｜3D 預覽</title>
-<meta name="description" content="可以旋轉、開蓋、拆開來看的 AirPods Pro 3 鏤空保護殼 3D 模型，有斜紋和熔岩兩款。">
+<meta name="description" content="可以旋轉、開蓋、拆開來看的 AirPods Pro 3 鏤空保護殼 3D 模型，有斜紋、熔岩、流動熔岩三款。">
 <meta property="og:title" content="AirPods Pro 3 鏤空保護殼">
 <meta property="og:description" content="可以旋轉、開蓋、拆開來看的 3D 模型。">
 <meta name="theme-color" content="#3a3a3c">
@@ -87,6 +87,7 @@
     <fieldset class="styles"><legend>款式</legend>
       <label><input type="radio" name="s" value="stripe" checked><span>斜紋</span></label>
       <label><input type="radio" name="s" value="lava"><span>熔岩</span></label>
+      <label><input type="radio" name="s" value="flow"><span>流動熔岩</span></label>
     </fieldset>
     <label class="slide"><span>開蓋</span><input id="open" type="range" min="0" max="115" value="0"></label>
     <label class="slide"><span>拆開</span><input id="apart" type="range" min="0" max="40" value="0"></label>
@@ -106,10 +107,13 @@
 <dialog id="files" aria-labelledby="files-title">
   <h2 id="files-title">下載列印檔（3MF）</h2>
   <p>PLA 和 TPU 的內側尺寸不同，<b>請選跟你的線材相同的版本</b>，不能互換。</p>
+  <h3>流動熔岩款（v2）</h3>
+  <a href="print/airpods-pro-3-lava-shell-tpu-v2.3mf" download><b>流動熔岩 TPU 95A：上蓋＋下殼</b><span>約 38 g TPU，支撐另計</span></a>
+  <a href="print/airpods-pro-3-lava-shell-pla-v2.3mf" download><b>流動熔岩 PLA：上蓋＋下殼</b><span>約 37 g PLA，支撐另計</span></a>
   <h3>熔岩款（v1）</h3>
   <a href="print/airpods-pro-3-lava-shell-tpu-v1.3mf" download><b>熔岩 TPU 95A：上蓋＋下殼</b><span>約 33 g TPU，支撐另計</span></a>
   <a href="print/airpods-pro-3-lava-shell-pla-v1.3mf" download><b>熔岩 PLA：上蓋＋下殼</b><span>約 32 g PLA，支撐另計</span></a>
-  <p>想先試鬆緊，可以在切片軟體裡刪掉下殼，只印上蓋。PLA 版前壁內側有很薄的彈片，套上時要特別輕。</p>
+  <p>兩種熔岩款想先試鬆緊，都可以在切片軟體裡刪掉下殼，只印上蓋。PLA 版前壁內側有很薄的彈片，套上時要特別輕。</p>
   <h3>斜紋款 TPU 95A（v1）</h3>
   <a href="print/airpods-pro-3-lid-test-tpu-v1.3mf" download><b>斜紋 TPU 只有上蓋：先印這個試套</b><span>約 8 g TPU，支撐另計</span></a>
   <a href="print/airpods-pro-3-shell-tpu-v1.3mf" download><b>斜紋 TPU 完整一組：上蓋＋下殼</b><span>約 25 g TPU，支撐另計</span></a>
@@ -121,7 +125,7 @@
   <p><b>TPU</b>：層高 0.16 mm，支撐選「僅從列印板生成」。檔案不含線材設定，請自行選 TPU 95A，並先把線材烘乾。內側刻意做得比充電盒小，靠彈性撐開包緊。</p>
   <p><b>PLA</b>：層高 0.12 mm。</p>
   <p><b>所有版本都還沒有實際印過</b>，鬆緊會因印表機和線材而異。印完先清掉內緣毛邊和支撐，再輕輕試套，不要硬壓，以免刮傷充電盒或弄斷細處。無線與磁吸充電沒有測過。使用前請先請懂 3D 列印的人看過設計。只適用 AirPods Pro 3 的充電盒。</p>
-  <p>網頁上的斜紋模型是 PLA 版，熔岩模型是 TPU 版。同一款的另一種材料外觀相近，細節略有不同。</p>
+  <p>網頁上的斜紋模型是 PLA 版，兩個熔岩模型是 TPU 版。同一款的另一種材料外觀相近，細節略有不同。</p>
   <form method="dialog"><button>關閉</button></form>
 </dialog>
 
@@ -201,7 +205,7 @@ try {
   const base = add(gBase, shellMat, model), lid = add(gLid, shellMat, pivot);
   const lowest = g => { g.computeBoundingBox(); return -g.boundingBox.min.z; };
   const styles = { stripe: { base: gBase, lid: gLid, floor: lowest(gBase), color: '#e2d6bf' } };
-  let floorZ = styles.stripe.floor, wanted = 'stripe';
+  let floorZ = styles.stripe.floor, wanted = 'stripe', shown = 'stripe';
   const body = add(toCreasedNormals(gBody, 0.6), caseMat, model), cap = add(toCreasedNormals(gCap, 0.6), caseMat, pivot);
 
   const camera = new THREE.PerspectiveCamera(30, 1, 1, 1500);
@@ -236,35 +240,38 @@ try {
 
   $('case').onchange = e => { body.visible = cap.visible = e.target.checked; };
   document.querySelectorAll('[name=c]').forEach(r => { r.onchange = () => shellMat.color.set(r.value); });
+  const files = { lava: ['lava_base', 'lava_lid'], flow: ['flow_base', 'flow_lid'] };
   const show = async name => {
     wanted = name;
     const note = $('note');
     if (!styles[name]) {
-      note.textContent = '熔岩款載入中…';
+      note.textContent = '模型載入中…';
       try {
-        const [b, l] = await Promise.all(['lava_base', 'lava_lid'].map(load));
+        const [b, l] = await Promise.all(files[name].map(load));
         l.translate(-HINGE[0], -HINGE[1], -HINGE[2]);
         styles[name] ??= { base: b, lid: l, floor: lowest(b), color: '#e2521c' };
       } catch (e) {
         console.error(e);
         if (wanted !== name) return;
-        wanted = 'stripe';
-        document.querySelector('[name=s][value=stripe]').checked = true;
-        note.textContent = '熔岩款載入失敗，請確認網路後再選一次。';
+        wanted = shown;
+        document.querySelector(`[name=s][value=${shown}]`).checked = true;
+        note.textContent = '模型載入失敗，請確認網路後再選一次。';
         return;
       }
     }
     if (wanted !== name) return;
     note.textContent = NOTE;
     const v = styles[name];
+    shown = name;
     base.geometry = v.base; lid.geometry = v.lid; floorZ = v.floor;
     shellMat.color.set(v.color);
     document.querySelector(`[name=c][value="${v.color}"]`).checked = true;
-    history.replaceState(null, '', name === 'lava' ? '#lava' : location.pathname + location.search);
+    history.replaceState(null, '', files[name] ? '#' + name : location.pathname + location.search);
   };
   const NOTE = $('note').textContent;
   document.querySelectorAll('[name=s]').forEach(r => { r.onchange = () => show(r.value); });
-  if (location.hash === '#lava') { document.querySelector('[name=s][value=lava]').checked = true; show('lava'); }
+  const first = location.hash.slice(1);
+  if (Object.hasOwn(files, first)) { document.querySelector(`[name=s][value=${first}]`).checked = true; show(first); }
   $('reset').onclick = () => { $('open').value = $('apart').value = 0; controls.autoRotate = false; home(); };
 
   renderer.setAnimationLoop(() => {
