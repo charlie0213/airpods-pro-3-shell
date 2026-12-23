@@ -58,4 +58,6 @@
 - `print/`：3MF 列印檔
 - `models/`：網頁用的壓縮網格，不是列印檔
 
+同系列：[iPhone 13 熔岩保護殼](https://charlie0213.github.io/iphone-13-lava-case/)
+
 個人設計，與 Apple 無關。
